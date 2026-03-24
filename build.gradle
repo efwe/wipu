@@ -9,6 +9,7 @@ repositories {
 }
 
 dependencies {
+    implementation 'io.quarkus:quarkus-smallrye-health'
     implementation 'io.quarkus:quarkus-cache'
     implementation 'io.quarkus:quarkus-security'
     implementation 'io.quarkus:quarkus-rest-jackson'
@@ -26,7 +27,7 @@ dependencies {
 }
 
 group = 'de.fw'
-version = '0.3'
+version = '0.4'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
