@@ -21,13 +21,13 @@ dependencies {
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.quarkus:quarkus-scheduler'
     implementation 'io.quarkus:quarkus-mailer'
-    implementation 'io.jenetics:jpx:3.2.0'
+    implementation 'io.jenetics:jpx:3.2.1'
     testImplementation 'io.quarkus:quarkus-junit'
     testImplementation 'io.rest-assured:rest-assured'
 }
 
 group = 'de.fw'
-version = '0.4'
+version = '0.5'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21

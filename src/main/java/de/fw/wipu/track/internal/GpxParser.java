@@ -10,14 +10,9 @@ import io.jenetics.jpx.geom.Geoid;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Path;
 import java.time.Instant;
 
 class GpxParser {
-
-    GPX parse(Path path) throws IOException {
-        return GPX.read(path);
-    }
 
     GPX parse(InputStream inputStream) throws IOException {
 
