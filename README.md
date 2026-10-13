@@ -24,4 +24,5 @@ There are a few more endpoints that need authentication. Those are infrastructur
 
 * Flickr Sync will fail with more than 500 photos on flickr (an generally this whole flickr stinks for the free-tier account)
 * Prepare a proper track-creation client and commit it here
+* `loginctl show-user` `loginctl enable-linger`
 
