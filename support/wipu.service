@@ -1,0 +1,30 @@
+[Unit]
+Description=Wipu Quarkus app container
+Wants=network-online.target
+After=network-online.target
+Requires=mongo-wipu.service
+After=mongo-wipu.service
+
+[Service]
+User=fw
+Group=fw
+EnvironmentFile=/etc/default/wipu
+
+ExecStart=/usr/bin/podman run --rm --replace --detach=false --pull=never \
+  --network=pasta:--ipv4-only,-a,10.0.2.0,-n,24,-g,10.0.2.2,--dns-forward,10.0.2.3,-m,1500,--no-ndp,--no-dhcpv6,--no-dhcp,-T,27017,--map-gw \
+  -p 8080:8080 \
+  --name wipu \
+  -e wipu.basic-auth.user=${WIPU_BASIC_AUTH_USER} \
+  -e wipu.basic-auth.password=${WIPU_BASIC_AUTH_PASSWORD} \
+  -e wipu.flickr-config.user-id=${WIPU_FLICKR_USER_ID} \
+  -e wipu.flickr-config.api-key=${WIPU_FLICKR_API_KEY} \
+  localhost/wipu:latest
+
+ExecStop=/usr/bin/podman stop wipu
+ExecStopPost=-/usr/bin/podman rm -f wipu
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
