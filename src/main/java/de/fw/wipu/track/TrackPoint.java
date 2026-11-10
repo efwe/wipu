@@ -10,7 +10,7 @@ import org.bson.codecs.pojo.annotations.BsonProperty;
 import org.bson.codecs.pojo.annotations.BsonRepresentation;
 import org.bson.types.ObjectId;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public class TrackPoint {
 
@@ -29,7 +29,7 @@ public class TrackPoint {
 
     @BsonProperty("time")
     @JsonProperty(value = "time", required = true)
-    private LocalDateTime time;
+    private Instant time;
 
     @BsonProperty("elevation")
     @JsonProperty(value = "elevation")
@@ -38,7 +38,7 @@ public class TrackPoint {
     public TrackPoint() {
     }
 
-    public TrackPoint(Location location, LocalDateTime time, double elevation) {
+    public TrackPoint(Location location, Instant time, double elevation) {
         this.location = location;
         this.time = time;
         this.elevation = elevation;
@@ -68,11 +68,11 @@ public class TrackPoint {
         this.location = location;
     }
 
-    public LocalDateTime getTime() {
+    public Instant getTime() {
         return time;
     }
 
-    public void setTime(LocalDateTime time) {
+    public void setTime(Instant time) {
         this.time = time;
     }
 

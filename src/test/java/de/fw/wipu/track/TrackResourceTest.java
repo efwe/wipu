@@ -63,10 +63,11 @@ class TrackResourceTest {
                 .body("trackPoints[0].id", nullValue()) // for now we don't need the PK of the point
                 .body("trackPoints[0].trackId", nullValue()) // and we rather never need the track-id in the result
                 .body("trackPoints[0].location", notNullValue())
-                .body("trackPoints[0].time", notNullValue())
+                .body("trackPoints[0].time", equalTo("2026-01-16T15:37:23.735Z"))
                 .body("trackPoints[0].elevation", notNullValue())
                 .body("distance", notNullValue())
-                .body("startTime", notNullValue())
+                .body("startTime", equalTo("2026-01-16T15:37:23.735Z"))
+                .body("endTime", equalTo("2026-01-16T16:34:54.735Z"))
                 .body("boundingBox", notNullValue());
     }
 

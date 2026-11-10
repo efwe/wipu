@@ -8,9 +8,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 
 /**
@@ -26,10 +23,10 @@ public class TrackWorker {
         GpxParser parser = new GpxParser();
         GPX gpx = parser.parse(inputStream);
 
-        de.fw.wipu.track.Track track = new de.fw.wipu.track.Track();
+        Track track = new Track();
         track.setBoundingBox(parser.getBoundingBox(gpx));
-        track.setStartTime(toLocalDateTime(parser.getStartTime(gpx)));
-        track.setEndTime(toLocalDateTime(parser.getEndTime(gpx)));
+        track.setStartTime(parser.getStartTime(gpx));
+        track.setEndTime(parser.getEndTime(gpx));
         track.setDistance(parser.getDistance(gpx).doubleValue());
         track.setTrackPoints(getTrackPoints(gpx));
 
@@ -43,14 +40,10 @@ public class TrackWorker {
                 .flatMap(io.jenetics.jpx.TrackSegment::points)
                 .map(point -> new TrackPoint(
                         new Location(point.getLongitude().doubleValue(), point.getLatitude().doubleValue()),
-                        point.getTime().map(t -> LocalDateTime.ofInstant(t, ZoneOffset.UTC)).orElse(null),
+                        point.getTime().orElse(null),
                         point.getElevation().map(e -> e.doubleValue()).orElse(0.0)
                 ))
                 .toList();
-    }
-
-    private LocalDateTime toLocalDateTime(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
 

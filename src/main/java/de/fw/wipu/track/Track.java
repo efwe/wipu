@@ -9,7 +9,7 @@ import org.bson.codecs.pojo.annotations.BsonProperty;
 import org.bson.codecs.pojo.annotations.BsonRepresentation;
 import org.bson.types.ObjectId;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -31,11 +31,11 @@ public class Track {
 
     @BsonProperty("startTime")
     @JsonProperty(value = "startTime", required = true)
-    private LocalDateTime startTime;
+    private Instant startTime;
 
     @BsonProperty("endTime")
     @JsonProperty(value = "endTime", required = true)
-    private LocalDateTime endTime;
+    private Instant endTime;
 
     @BsonProperty("distance")
     @JsonProperty(value = "distance", required = true)
@@ -84,19 +84,19 @@ public class Track {
         this.id = id;
     }
 
-    public LocalDateTime getStartTime() {
+    public Instant getStartTime() {
         return startTime;
     }
 
-    public void setStartTime(LocalDateTime startTime) {
+    public void setStartTime(Instant startTime) {
         this.startTime = startTime;
     }
 
-    public LocalDateTime getEndTime() {
+    public Instant getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(LocalDateTime endTime) {
+    public void setEndTime(Instant endTime) {
         this.endTime = endTime;
     }
 

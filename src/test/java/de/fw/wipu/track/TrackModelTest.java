@@ -4,7 +4,7 @@ import de.fw.wipu.BoundingBox;
 import de.fw.wipu.Location;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -15,11 +15,11 @@ class TrackModelTest {
     @Test
     void testTrackModeling() {
         Location loc1 = new Location(11.0, 49.0);
-        LocalDateTime time1 = LocalDateTime.of(2026, 1, 21, 10, 0);
+        Instant time1 = Instant.parse("2026-01-21T10:00:00Z");
         TrackPoint tp1 = new TrackPoint(loc1, time1, 100.0);
 
         Location loc2 = new Location(11.1, 49.1);
-        LocalDateTime time2 = LocalDateTime.of(2026, 1, 21, 11, 0);
+        Instant time2 = Instant.parse("2026-01-21T11:00:00Z");
         TrackPoint tp2 = new TrackPoint(loc2, time2, 200.0);
 
         BoundingBox bbox = new BoundingBox(
