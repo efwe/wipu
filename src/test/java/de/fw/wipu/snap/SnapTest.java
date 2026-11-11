@@ -45,6 +45,12 @@ public class SnapTest {
         snap.setSecret("0x00");
         snap.setSnapId(123456789L);
         snap.setServer("65535");
+        snap.setThumbNailWidth(100);
+        snap.setThumbNailHeight(75);
+        snap.setPreviewWidth(640);
+        snap.setPreviewHeight(480);
+        snap.setImageWidth(1024);
+        snap.setImageHeight(768);
 
 
         mongoClient.getDatabase(databaseName)
@@ -60,6 +66,15 @@ public class SnapTest {
                 .body("[0].title", is("test.jpg"))
                 .body("[0].secret", is("0x00"))
                 .body("[0].server", is("65535"))
+                .body("[0].thumbNailUrl", is("https://live.staticflickr.com/65535/123456789_0x00_t.jpg"))
+                .body("[0].thumbNailWidth", is(100))
+                .body("[0].thumbNailHeight", is(75))
+                .body("[0].previewUrl", is("https://live.staticflickr.com/65535/123456789_0x00_z.jpg"))
+                .body("[0].previewWidth", is(640))
+                .body("[0].previewHeight", is(480))
+                .body("[0].imageUrl", is("https://live.staticflickr.com/65535/123456789_0x00_b.jpg"))
+                .body("[0].imageWidth", is(1024))
+                .body("[0].imageHeight", is(768))
                 .body("[0].location[0]", is(52.520008F))
                 .body("[0].location[1]", is(13.404954F));
     }

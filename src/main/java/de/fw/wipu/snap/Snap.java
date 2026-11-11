@@ -45,6 +45,9 @@ import java.time.LocalDateTime;
  * "url_t": "https://live.staticflickr.com/65535/54955548138_c6a4215ae9_t.jpg",
  * "height_t": 75,
  * "width_t": 100,
+ * "url_z": "https://live.staticflickr.com/65535/54955548138_c6a4215ae9_z.jpg",
+ * "height_z": 480,
+ * "width_z": 640,
  * "url_l": "https://live.staticflickr.com/65535/54955548138_c6a4215ae9_b.jpg",
  * "height_l": 768,
  * "width_l": 1024
@@ -86,6 +89,14 @@ public class Snap {
     @JsonProperty(value = "thumbNailHeight")
     private Integer thumbNailHeight;
 
+    @BsonProperty("previewWidth")
+    @JsonProperty(value = "previewWidth")
+    private Integer previewWidth;
+
+    @BsonProperty("previewHeight")
+    @JsonProperty(value = "previewHeight")
+    private Integer previewHeight;
+
     @BsonProperty("imageWidth")
     @JsonProperty(value = "imageWidth")
     private Integer imageWidth;
@@ -105,7 +116,8 @@ public class Snap {
 
     public Snap(String id, String title, Long snapId, String secret, String server,
                 Double latitude, Double longitude, Integer thumbNailWidth, Integer thumbNailHeight,
-                Integer imageWidth, Integer imageHeight, LocalDateTime dateTaken) {
+                Integer previewWidth, Integer previewHeight, Integer imageWidth, Integer imageHeight,
+                LocalDateTime dateTaken) {
         this.id = id;
         this.title = title;
         this.snapId = snapId;
@@ -113,6 +125,8 @@ public class Snap {
         this.server = server;
         this.thumbNailWidth = thumbNailWidth;
         this.thumbNailHeight = thumbNailHeight;
+        this.previewWidth = previewWidth;
+        this.previewHeight = previewHeight;
         this.imageWidth = imageWidth;
         this.imageHeight = imageHeight;
         this.dateTaken = dateTaken;
@@ -186,6 +200,22 @@ public class Snap {
         this.thumbNailHeight = thumbNailHeight;
     }
 
+    public Integer getPreviewWidth() {
+        return previewWidth;
+    }
+
+    public void setPreviewWidth(Integer previewWidth) {
+        this.previewWidth = previewWidth;
+    }
+
+    public Integer getPreviewHeight() {
+        return previewHeight;
+    }
+
+    public void setPreviewHeight(Integer previewHeight) {
+        this.previewHeight = previewHeight;
+    }
+
     public Integer getImageWidth() {
         return imageWidth;
     }
@@ -217,6 +247,14 @@ public class Snap {
     @JsonProperty(value = "thumbNailUrl")
     public String getThumbnailUrl() {
         return buildFlickrUrl("t");
+    }
+
+    /**
+     * Build the Flickr static URL for the gallery preview (suffix "_z", 640px on the longest edge).
+     */
+    @JsonProperty(value = "previewUrl")
+    public String getPreviewUrl() {
+        return buildFlickrUrl("z");
     }
 
     /**

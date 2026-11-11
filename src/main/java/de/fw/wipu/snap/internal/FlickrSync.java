@@ -47,7 +47,7 @@ public class FlickrSync {
             &api_key=%s\
             &user_id=%s\
             &per_page=500\
-            &extras=date_taken,geo,url_t,url_l\
+            &extras=date_taken,geo,url_t,url_z,url_l\
             &format=json\
             &nojsoncallback=1""";
 
@@ -107,6 +107,8 @@ public class FlickrSync {
                         parseDouble(p.longitude),
                         p.thumbNailWidth,
                         p.thumbNailHeight,
+                        p.previewWidth,
+                        p.previewHeight,
                         p.imageWidth,
                         p.imageHeight,
                         parseLocalDateTime(p.dateTaken)
@@ -190,6 +192,10 @@ public class FlickrSync {
         Integer thumbNailWidth;
         @JsonProperty("height_t")
         Integer thumbNailHeight;
+        @JsonProperty("width_z")
+        Integer previewWidth;
+        @JsonProperty("height_z")
+        Integer previewHeight;
         @JsonProperty("width_l")
         Integer imageWidth;
         @JsonProperty("height_l")
