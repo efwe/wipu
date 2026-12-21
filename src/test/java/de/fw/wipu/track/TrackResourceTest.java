@@ -13,8 +13,9 @@ import java.io.File;
 import java.net.URL;
 import java.nio.file.Files;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -137,9 +138,9 @@ class TrackResourceTest {
                 .contentType(ContentType.JSON)
                 .extract().body().asString();
 
-        ObjectMapper mapper = new ObjectMapper();
+        JsonMapper mapper = JsonMapper.builder().build();
         JsonNode expectedNode = mapper.readTree(expectedJson);
-        ((com.fasterxml.jackson.databind.node.ObjectNode) expectedNode).put("id", trackId.toString());
+        ((ObjectNode) expectedNode).put("id", trackId.toString());
 
         JsonNode actualNode = mapper.readTree(actualJson);
         Assertions.assertEquals(expectedNode, actualNode);
