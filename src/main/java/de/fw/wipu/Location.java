@@ -13,8 +13,6 @@ import java.util.List;
 
 public class Location {
 
-    private static final double EARTH_RADIUS_METERS = 6_371_000d;
-
     @JsonIgnore
     @BsonProperty("coordinates")
     private List<Double> coordinates;
@@ -92,81 +90,6 @@ public class Location {
             return 0.0;
         }
         return this.coordinates.getFirst() - Math.floor(this.coordinates.getFirst());
-    }
-
-    /**
-     * Returns a new Location north of this one by the given distance in kilometers.
-     */
-    @JsonIgnore
-    @BsonIgnore
-    public Location north(int km) {
-        return moveByKilometers(km, 0.0);
-    }
-
-    /**
-     * Returns a new Location east of this one by the given distance in kilometers.
-     */
-    @JsonIgnore
-    @BsonIgnore
-    public Location east(int km) {
-        return moveByKilometers(km, 90.0);
-    }
-
-    /**
-     * Returns a new Location south of this one by the given distance in kilometers.
-     */
-    @JsonIgnore
-    @BsonIgnore
-    public Location south(int km) {
-        return moveByKilometers(km, 180.0);
-    }
-
-    /**
-     * Returns a new Location west of this one by the given distance in kilometers.
-     */
-    @JsonIgnore
-    @BsonIgnore
-    public Location west(int km) {
-        return moveByKilometers(km, 270.0);
-    }
-
-    /**
-     * Move this location along a great-circle by the given distance (km) and bearing (degrees, 0=north).
-     */
-    private Location moveByKilometers(double distanceKm, double bearingDeg) {
-        if (coordinates == null || coordinates.size() < 2) {
-            throw new IllegalStateException("Location has no coordinates");
-        }
-
-        double lon1 = Math.toRadians(getLon());
-        double lat1 = Math.toRadians(getLat());
-        double bearing = Math.toRadians(bearingDeg);
-
-        double distanceMeters = distanceKm * 1000.0;
-        double angularDistance = distanceMeters / EARTH_RADIUS_METERS;
-
-        double sinLat1 = Math.sin(lat1);
-        double cosLat1 = Math.cos(lat1);
-        double sinAd = Math.sin(angularDistance);
-        double cosAd = Math.cos(angularDistance);
-
-        double lat2 = Math.asin(
-                sinLat1 * cosAd +
-                        cosLat1 * sinAd * Math.cos(bearing)
-        );
-
-        double lon2 = lon1 + Math.atan2(
-                Math.sin(bearing) * sinAd * cosLat1,
-                cosAd - sinLat1 * Math.sin(lat2)
-        );
-
-        // Normalize longitude to [-180, 180)
-        double lon2Deg = Math.toDegrees(lon2);
-        lon2Deg = ((lon2Deg + 540.0) % 360.0) - 180.0;
-
-        double lat2Deg = Math.toDegrees(lat2);
-
-        return new Location(lon2Deg, lat2Deg);
     }
 
     /**

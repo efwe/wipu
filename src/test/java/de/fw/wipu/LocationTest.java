@@ -62,13 +62,4 @@ public class LocationTest {
 
     }
 
-    @Test
-    public void westOfSchwabach() {
-        Location westOfSchwabach = SCHWABACH.west(25);
-        System.out.println("[DEBUG_LOG] Schwabach: " + SCHWABACH.getLon() + ", " + SCHWABACH.getLat());
-        System.out.println("[DEBUG_LOG] West: " + westOfSchwabach.getLon() + ", " + westOfSchwabach.getLat());
-        assertEquals(10, westOfSchwabach.getGraticule().getLon());
-    }
-
-
 }
