@@ -21,6 +21,7 @@ public class GeoHashWorkerTest {
     private static final ZoneId BERLIN = ZoneId.of("Europe/Berlin");
     private static final Location SCHWABACH = new Location(11.020650, 49.329109);
     private static final Location PAPPENHEIM = new Location(10.97461, 48.93548);
+    private static final Location KRAKOW = new Location(19.90590703597749, 50.01508184349393);
 
     // As soon as our worker gets more dependencies we will switch to @QuarkusTest
     GeoHashWorker geoHashWorker = new GeoHashWorker();
@@ -109,6 +110,52 @@ public class GeoHashWorkerTest {
                 result.stream().anyMatch(l -> l.getGraticule().getLat() == 50.0
                         && l.getGraticule().getLon() == 12.0);
         assertThat(hasNorthEast, is(true));
+    }
+
+    @Test
+    public void krakowFindsHashInHomeGraticule() {
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, new Location(19.95, 50.05), 25),
+                is(Set.of(new Location(19.95, 50.05))));
+    }
+
+    @Test
+    public void krakowFindsHashAcrossSouthernBoundary() {
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, new Location(19.95, 50.95), 25),
+                is(Set.of(new Location(19.95, 49.95))));
+    }
+
+    @Test
+    public void krakowFindsHashAcrossEasternBoundary() {
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, new Location(19.05, 50.05), 25),
+                is(Set.of(new Location(20.05, 50.05))));
+    }
+
+    @Test
+    public void krakowFindsHashAcrossSouthEasternCorner() {
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, new Location(19.05, 50.95), 25),
+                is(Set.of(new Location(20.05, 49.95))));
+    }
+
+    @Test
+    public void krakowHasNoReachableHashWhenFractionsAreFarFromBoundary() {
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, new Location(19.5, 50.5), 25),
+                is(Set.of()));
+    }
+
+    @Test
+    public void krakowExcludesHashJustOutside25Km() {
+        Location hash = new Location(KRAKOW.getLon(), 49.7867);
+        assertThat(Location.distance(KRAKOW, hash) > 25000, is(true));
+        assertThat(Location.distance(KRAKOW, hash) < 26000, is(true));
+        assertThat(geoHashWorker.hashPointsWithinReach(KRAKOW, hash, 25), is(Set.of()));
+    }
+
+    @Test
+    public void neighboringSeedGraticuleDoesNotShiftSearchArea() {
+        Location center = new Location(11.0, 49.0);
+        Set<Location> homeSeed = geoHashWorker.hashPointsWithinReach(center, new Location(11.5, 49.5), 200);
+        Set<Location> neighborSeed = geoHashWorker.hashPointsWithinReach(center, new Location(10.5, 48.5), 200);
+        assertThat(neighborSeed, is(homeSeed));
     }
 
     @Test

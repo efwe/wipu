@@ -204,15 +204,15 @@ public class GeoHashWorker {
     public Set<Location> hashPointsWithinReach(Location center, Location geoHash, int radiusKm) {
         Set<Location> result = new HashSet<>();
         Location centerGraticule = center.getGraticule();
-        double hashLatFraction = geoHash.getLat() - centerGraticule.getLat();
-        double hashLonFraction = geoHash.getLon() - centerGraticule.getLon();
+        double hashLatFraction = geoHash.getLatFraction();
+        double hashLonFraction = geoHash.getLonFraction();
         // wander around all graticules around the center
         for (int lonOffset = -1; lonOffset <= 1; lonOffset++) {
             for (int latOffset = -1; latOffset <= 1; latOffset++) {
                 // apply the pre-calculated fraction
                 Location tmp = new Location(centerGraticule.getLon() + lonOffset + hashLonFraction, centerGraticule.getLat() + latOffset + hashLatFraction);
                 // and test against the radius
-                if (Location.distance(center, tmp) / 1000 <= radiusKm) {
+                if (Location.distance(center, tmp) <= radiusKm * 1000L) {
                     result.add(tmp);
                 }
             }
