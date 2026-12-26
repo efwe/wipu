@@ -15,6 +15,32 @@ import static org.hamcrest.Matchers.*;
 class GpxParserTest {
 
     @Test
+    void testParseGeoshash00() throws Exception {
+        GpxParser parser = new GpxParser();
+        GPX gpx;
+        try (InputStream is = getClass().getResourceAsStream("/geoshash_00.gpx")) {
+            assertThat("geoshash_00.gpx not found in resources", is, notNullValue());
+            gpx = parser.parse(is);
+        }
+
+        assertThat(gpx, notNullValue());
+        assertThat(parser.getPointCount(gpx), equalTo(714L));
+
+        BoundingBox bbox = parser.getBoundingBox(gpx);
+        assertThat(bbox, notNullValue());
+        assertThat(bbox.getSouthWest().getLon(), closeTo(20.456513, 0.000001));
+        assertThat(bbox.getSouthWest().getLat(), closeTo(50.798857, 0.000001));
+        assertThat(bbox.getNorthEast().getLon(), closeTo(20.478119, 0.000001));
+        assertThat(bbox.getNorthEast().getLat(), closeTo(50.905315, 0.000001));
+
+        assertThat(parser.getDistance(gpx).doubleValue(), closeTo(28768, 100.0));
+
+        // 13:45 in Chęciny is 12:45 UTC in December.
+        assertThat(parser.getStartTime(gpx), equalTo(Instant.parse("2026-12-27T12:45:00Z")));
+        assertThat(parser.getEndTime(gpx), equalTo(Instant.parse("2026-12-27T14:32:44Z")));
+    }
+
+    @Test
     void testParsePolar00() throws Exception {
         
         GpxParser parser = new GpxParser();
