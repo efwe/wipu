@@ -28,6 +28,34 @@ public class LocationTest {
     }
 
     @Test
+    void distanceUsesWgs84AndRoundsToMeters() {
+        Location origin = new Location(0.0, 0.0);
+        Location east = new Location(1.0, 0.0);
+
+        // One degree on the WGS84 equator is 111319.490793 meters.
+        assertEquals(111319, Location.distance(origin, east));
+        assertEquals(111319, Location.distance(east, origin));
+    }
+
+    @Test
+    void distanceCrossesTheAntimeridian() {
+        Location west = new Location(179.5, 0.0);
+        Location east = new Location(-179.5, 0.0);
+
+        assertEquals(111319, Location.distance(west, east));
+    }
+
+    @Test
+    void distanceReturnsMinusOneForMissingLocationsOrCoordinates() {
+        Location point = new Location(11.0, 49.0);
+
+        assertEquals(-1, Location.distance(null, point));
+        assertEquals(-1, Location.distance(point, null));
+        assertEquals(-1, Location.distance(new Location(), point));
+        assertEquals(-1, Location.distance(point, new Location()));
+    }
+
+    @Test
     public void testGraticuleEvaluation() {
         assertEquals(11, SCHWABACH.getGraticule().getLon());
         assertEquals(49, SCHWABACH.getGraticule().getLat());

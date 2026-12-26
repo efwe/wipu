@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import de.fw.wipu.Location;
+import org.bson.codecs.pojo.annotations.BsonCreator;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
 import java.time.LocalDate;
@@ -19,7 +20,10 @@ public class GeoHash {
     @JsonProperty("djia")
     private String djia;
 
-    public GeoHash(Location location, LocalDate date, String djia) {
+    @BsonCreator
+    public GeoHash(@BsonProperty("location") Location location,
+                   @BsonProperty("date") LocalDate date,
+                   @BsonProperty("djia") String djia) {
         this.location = location;
         this.date = date;
         this.djia = djia;

@@ -2,6 +2,9 @@ package de.fw.wipu;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.jenetics.jpx.Length;
+import io.jenetics.jpx.WayPoint;
+import io.jenetics.jpx.geom.Geoid;
 import org.bson.codecs.pojo.annotations.BsonIgnore;
 import org.bson.codecs.pojo.annotations.BsonProperty;
 
@@ -167,30 +170,22 @@ public class Location {
     }
 
     /**
-     * Calculates the distance between two locations in meters using the Haversine formula.
+     * Calculates the distance between two locations on the WGS84 ellipsoid using JPX.
      *
      * @param a first location
      * @param b second location
-     * @return distance in meters
+     * @return distance rounded to meters, or -1 if either location or its coordinates is null
+     * @throws IllegalArgumentException if a coordinate is outside its geographic range
+     * @throws ArithmeticException if JPX's calculation does not converge for nearly antipodal points
      */
     public static long distance(Location a, Location b) {
         if (a == null || b == null || a.getCoordinates() == null || b.getCoordinates() == null) {
             return -1;
         }
-
-
-        double lon1 = a.getLon();
-        double lat1 = a.getLat();
-        double lon2 = b.getLon();
-        double lat2 = b.getLat();
-
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double aVal = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
-                        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        double c = 2 * Math.atan2(Math.sqrt(aVal), Math.sqrt(1 - aVal));
-        return Math.round(EARTH_RADIUS_METERS * c);
+        return Math.round(Geoid.WGS84.distance(
+                WayPoint.of(a.getLat(), a.getLon()),
+                WayPoint.of(b.getLat(), b.getLon())
+        ).to(Length.Unit.METER));
     }
     @Override
     public boolean equals(Object o) {

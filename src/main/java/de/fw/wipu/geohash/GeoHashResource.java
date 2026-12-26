@@ -1,6 +1,7 @@
 package de.fw.wipu.geohash;
 
 import de.fw.wipu.Location;
+import de.fw.wipu.Graticule;
 import de.fw.wipu.geohash.internal.GeoHashCronJob;
 import de.fw.wipu.geohash.internal.GeoHashWorker;
 import jakarta.annotation.security.RolesAllowed;
@@ -64,12 +65,11 @@ public class GeoHashResource {
             @PathParam("lon") int lon,
             @PathParam("date") String dateStr) {
 
-        // Validate latitude and longitude (graticule integers)
-        if (lat < -90 || lat > 90) {
-            return badRequest("Latitude must be between -90 and 90 inclusive");
-        }
-        if (lon < -180 || lon > 180) {
-            return badRequest("Longitude must be between -180 and 180 inclusive");
+        final Graticule graticule;
+        try {
+            graticule = new Graticule(lat, lon);
+        } catch (IllegalArgumentException ex) {
+            return badRequest(ex.getMessage());
         }
 
         // Parse LocalDate (YYYY-MM-DD), and validate allowed window
@@ -88,7 +88,7 @@ public class GeoHashResource {
             return badRequest("Date must not be more than 3 years in the past");
         }
 
-        GeoHash result = geoHashWorker.hashPointFor(lat, lon, date);
+        GeoHash result = geoHashWorker.hashPointFor(graticule.lat(), graticule.lon(), date);
         return Response.ok(result).build();
     }
 

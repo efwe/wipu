@@ -2,6 +2,7 @@ package de.fw.wipu.track;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import de.fw.wipu.BoundingBox;
+import de.fw.wipu.geohash.GeoHash;
 import org.bson.BsonType;
 import org.bson.codecs.pojo.annotations.BsonId;
 import org.bson.codecs.pojo.annotations.BsonIgnore;
@@ -44,6 +45,10 @@ public class Track {
     @BsonProperty("boundingBox")
     @JsonProperty(value = "boundingBox", required = true)
     private BoundingBox boundingBox;
+
+    @BsonProperty("geoHash")
+    @JsonProperty("geoHash")
+    private GeoHash geoHash;
 
     @BsonIgnore
     @JsonProperty(value = "trackPoints", required = true)
@@ -110,6 +115,14 @@ public class Track {
 
     public List<TrackPoint> getTrackPoints() {
         return trackPoints;
+    }
+
+    public GeoHash getGeoHash() {
+        return geoHash;
+    }
+
+    public void setGeoHash(GeoHash geoHash) {
+        this.geoHash = geoHash;
     }
 
     public void setTrackPoints(List<TrackPoint> trackPoints) {

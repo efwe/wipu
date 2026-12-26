@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * The TrackWorker is implemented in internal and exposes the public API for track parsing and manipulation.
  * To be used in the Resource layer.
- * Motto: I do not leak jenetics.jpx instances but I can use them internally here
+ * GPX documents are converted into the application's track model at this boundary.
  */
 @ApplicationScoped
 public class TrackWorker {

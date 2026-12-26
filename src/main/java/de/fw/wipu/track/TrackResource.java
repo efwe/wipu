@@ -1,10 +1,8 @@
 package de.fw.wipu.track;
 
 import de.fw.wipu.track.internal.TrackService;
-import de.fw.wipu.track.internal.TrackWorker;
+import de.fw.wipu.track.internal.TrackCreator;
 import io.smallrye.mutiny.Uni;
-import io.smallrye.mutiny.infrastructure.Infrastructure;
-import io.smallrye.mutiny.unchecked.Unchecked;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
@@ -13,9 +11,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.bson.types.ObjectId;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.util.Objects;
 
 /**
@@ -26,7 +21,7 @@ import java.util.Objects;
 public class TrackResource {
 
     @Inject
-    TrackWorker trackWorker;
+    TrackCreator trackCreator;
 
     @Inject
     TrackService trackService;
@@ -58,18 +53,7 @@ public class TrackResource {
         Objects.requireNonNull(form.gpxFile);
         Objects.requireNonNull(form.gpxFile.uploadedFile());
 
-        return Uni.createFrom().item(Unchecked.supplier(() -> {
-                    try (InputStream inputStream = Files.newInputStream(form.gpxFile.uploadedFile())) {
-                        Track track = trackWorker.parseTrack(inputStream);
-                        track.setTitle(form.metadata.getTitle());
-                        track.setDescription(form.metadata.getDescription());
-                        return track;
-                    } catch (IOException e) {
-                        throw new WebApplicationException("Unable to parse GPX", e, Response.Status.INTERNAL_SERVER_ERROR);
-                    }
-                }))
-                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool())
-                .flatMap(trackService::save);
+        return trackCreator.create(form.gpxFile.uploadedFile(), form.metadata);
     }
     @DELETE
     @Path("/{objectId}")

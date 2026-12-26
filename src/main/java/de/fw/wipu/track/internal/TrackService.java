@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * All the things Mongo persistence of Tracks
- * Motto: I don't use jenetics.jpx and I don't bother with actual GPX at all - all we know is our Track-model
+ * Persists the application's track model independently of the GPX document format.
  */
 @ApplicationScoped
 public class TrackService {

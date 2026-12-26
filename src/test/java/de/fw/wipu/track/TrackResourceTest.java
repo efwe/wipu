@@ -2,6 +2,7 @@ package de.fw.wipu.track;
 
 import de.fw.wipu.track.internal.TrackService;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -22,6 +23,7 @@ import static org.hamcrest.Matchers.*;
 import static org.hamcrest.Matchers.equalTo;
 
 @QuarkusTest
+@TestProfile(TrackCampaignTestProfile.class)
 class TrackResourceTest {
 
     @ConfigProperty(name = "wipu.basic-auth.user")
@@ -141,6 +143,7 @@ class TrackResourceTest {
         JsonMapper mapper = JsonMapper.builder().build();
         JsonNode expectedNode = mapper.readTree(expectedJson);
         ((ObjectNode) expectedNode).put("id", trackId.toString());
+        ((ObjectNode) expectedNode).putNull("geoHash");
 
         JsonNode actualNode = mapper.readTree(actualJson);
         Assertions.assertEquals(expectedNode, actualNode);
@@ -179,6 +182,91 @@ class TrackResourceTest {
                 .get("/tracks/{id}", trackId)
                 .then()
                 .statusCode(404);
+    }
+
+    @Test
+    void campaignIsResolvedSavedAndReturnedByDetailAndList() {
+        String metadata = """
+                {"title":"Campaign","description":"Just for fun","geohashCampaign":true,
+                 "geohashGraticule":{"lat":50,"lon":20},"geohashDate":"2025-12-17"}
+                """;
+
+        String id = given()
+                .auth().basic(testUsername, testPassword)
+                .multiPart("metadata", metadata, "application/json")
+                .multiPart("gpx", new File(getClass().getResource("/polar_00.gpx").getFile()), "application/gpx+xml")
+                .when().post("/tracks")
+                .then().statusCode(200)
+                .body("geoHash.date", equalTo("2025-12-17"))
+                .body("geoHash.location", contains(50.5F, 20.25F))
+                .body("geoHash.djia", equalTo("12345.67"))
+                .extract().path("id");
+
+        given().when().get("/tracks/{id}", id)
+                .then().statusCode(200)
+                .body("geoHash.date", equalTo("2025-12-17"))
+                .body("geoHash.location", contains(50.5F, 20.25F))
+                .body("geoHash.djia", equalTo("12345.67"));
+
+        given().when().get("/tracks")
+                .then().statusCode(200)
+                .body("[0].geoHash.date", equalTo("2025-12-17"))
+                .body("[0].geoHash.location", contains(50.5F, 20.25F))
+                .body("[0].trackPoints", nullValue());
+    }
+
+    @Test
+    void campaignWithoutOverridesUsesDefaults() {
+        given()
+                .auth().basic(testUsername, testPassword)
+                .multiPart("metadata", """
+                        {"title":"Campaign","description":"Defaults","geohashCampaign":true}
+                        """, "application/json")
+                .multiPart("gpx", new File(getClass().getResource("/polar_00.gpx").getFile()), "application/gpx+xml")
+                .when().post("/tracks")
+                .then().statusCode(200)
+                .body("geoHash.date", equalTo("2026-01-16"))
+                .body("geoHash.location", contains(49.5F, 11.25F));
+    }
+
+    @Test
+    void failedResolutionDoesNotCreateATrackOrPoints() {
+        given()
+                .auth().basic(testUsername, testPassword)
+                .multiPart("metadata", """
+                        {"title":"Campaign","description":"Fails","geohashCampaign":true,
+                         "geohashGraticule":{"lat":88,"lon":11}}
+                        """, "application/json")
+                .multiPart("gpx", new File(getClass().getResource("/polar_00.gpx").getFile()), "application/gpx+xml")
+                .when().post("/tracks")
+                .then().statusCode(500);
+
+        given().when().get("/tracks")
+                .then().statusCode(200).body("$", empty());
+    }
+
+    @Test
+    void invalidCampaignInputsReturnBadRequest() {
+        for (String optionalFields : new String[]{
+                "\"geohashDate\":\"2025-12-17\"",
+                "\"geohashGraticule\":{\"lat\":49,\"lon\":11}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":90,\"lon\":11}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":-90,\"lon\":11}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":49,\"lon\":180}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":49,\"lon\":-180}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":null,\"lon\":11}",
+                "\"geohashCampaign\":true,\"geohashGraticule\":{\"lat\":49}",
+                "\"geohashCampaign\":true,\"geohashDate\":\"not-a-date\""
+        }) {
+            given()
+                    .auth().basic(testUsername, testPassword)
+                    .multiPart("metadata", "{\"title\":\"Invalid\",\"description\":\"Invalid\"," + optionalFields + "}", "application/json")
+                    .multiPart("gpx", new File(getClass().getResource("/polar_00.gpx").getFile()), "application/gpx+xml")
+                    .when().post("/tracks")
+                    .then().statusCode(400);
+        }
+        given().when().get("/tracks")
+                .then().statusCode(200).body("$", empty());
     }
 
 }

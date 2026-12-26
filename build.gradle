@@ -21,6 +21,7 @@ dependencies {
     implementation 'io.quarkus:quarkus-rest'
     implementation 'io.quarkus:quarkus-scheduler'
     implementation 'io.quarkus:quarkus-mailer'
+    // Shared geographic primitives and calculations, as well as GPX parsing.
     implementation 'io.jenetics:jpx:3.2.1'
     testImplementation 'io.quarkus:quarkus-junit'
     testImplementation 'io.rest-assured:rest-assured'

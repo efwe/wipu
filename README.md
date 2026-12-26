@@ -20,6 +20,18 @@ most of the API can be used without any authentication.
 
 There are a few more endpoints that need authentication. Those are infrastructure related.
 
+## Geographic building blocks
+
+JPX is a shared dependency for geographic primitives and calculations throughout
+the application, including GPX parsing. Use its `Latitude`, `Longitude`, and
+`Geoid` APIs where appropriate. GPX documents are converted into our track model
+by the track parser; `Location` retains our JSON and MongoDB coordinate formats.
+
+`de.fw.wipu.Graticule` represents a geohashing grid index rather than a point.
+It validates non-null integer latitude (-89..89) and longitude (-179..179) at
+construction, using JPX's coordinate limits. Track uploads and the geohash API
+share this type and these bounds.
+
 ## TODO
 
 * Flickr Sync will fail with more than 500 photos on flickr (an generally this whole flickr stinks for the free-tier account)
